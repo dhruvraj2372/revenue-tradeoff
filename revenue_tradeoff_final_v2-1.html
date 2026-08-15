@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revenue Trade-Off — Interactive</title>
+<style>
+:root{
+  --bg:#08090d;--panel:#101218;--panel2:#151720;--text:#f4f5f7;--muted:#8e94a3;
+  --line:#282c37;--accent:#8b7cff;--accent2:#35d6a5;--grid:#20232d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -20%,#171326 0,#08090d 42%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:34px 20px 50px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:26px}
+h1{font-size:28px;margin:0 0 7px;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.badge{border:1px solid var(--line);background:#0d0f15;border-radius:999px;padding:8px 12px;color:#b9beca;font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:350px 1fr;gap:18px}
+.card{background:linear-gradient(180deg,#11131a,#0d0f14);border:1px solid #222632;border-radius:18px;box-shadow:0 15px 45px #0007}
+.controls{padding:20px}
+.section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#777e8d;margin-bottom:12px}
+.field{background:var(--panel2);border:1px solid #282c36;border-radius:14px;padding:14px;margin-bottom:16px}
+.labelrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+label{font-size:13px;color:#b9beca}
+.value{font-weight:750;font-size:20px}
+input[type=number]{width:100%;background:#0b0d12;border:1px solid #303542;color:white;border-radius:10px;padding:11px 12px;font-size:16px;outline:none}
+input[type=number]:focus{border-color:#7065d8}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.minmax{display:flex;justify-content:space-between;color:#666d7c;font-size:11px;margin-top:6px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+button{background:#171a22;color:#cbd0db;border:1px solid #2a2e39;border-radius:9px;padding:8px 5px;cursor:pointer;font-weight:650;font-size:12px}
+button:hover{border-color:#6259bd;background:#1b1d29}
+.formula{padding:14px;border-radius:13px;background:#0b0d12;border:1px solid #252934;text-align:center;margin-top:5px}
+.formula .eq{font-size:15px;font-weight:700}
+.formula .hint{color:#777e8d;font-size:11px;margin-top:5px}
+.main{padding:20px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--panel2);border:1px solid #272b35;border-radius:14px;padding:14px}
+.metric small{color:#777e8d;font-size:11px}
+.metric strong{display:block;font-size:22px;margin-top:5px;letter-spacing:-.3px}
+.metric.accent strong{color:#b3aaff}.metric.green strong{color:#73e6c4}
+svg{width:100%;height:100%;display:block}
+.axis{fill:#646b79;font-size:11px}
+.legend{display:flex;gap:18px;color:#9298a6;font-size:12px;margin:12px 2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px}
+.info{margin-top:14px;color:#777e8d;font-size:12px;line-height:1.55}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.chartbox{height:360px}}
+@media(max-width:500px){.metrics{grid-template-columns:1fr}.wrap{padding:22px 12px}}
+
+.graph-fullscreen.active{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Revenue Trade-Off</h1>
+    <div class="sub">Explore how your product price changes the number of customers needed to hit the same target revenue.</div>
+  </div>
+  <div class="badge">LIVE CALCULATOR</div>
+</header>
+
+<div class="grid">
+  <aside class="card controls">
+    <div class="section-title">1 · Set your target</div>
+    <div class="field">
+      <div class="labelrow"><label>Target revenue</label><div class="value" id="targetDisplay">₹2.5 Cr</div></div>
+      <input id="target" type="number" min="0" max="1000000000" step="1" value="25000000">
+      <div class="minmax"><span>₹0</span><span>₹100 Cr+</span></div>
+      <div style="height:10px"></div>
+      <div class="presets">
+        <button data-r="1000000">₹10L</button><button data-r="5000000">₹50L</button><button data-r="10000000">₹1Cr</button>
+        <button data-r="25000000">₹2.5Cr</button><button data-r="50000000">₹5Cr</button><button data-r="100000000">₹10Cr</button>
+      </div>
+    </div>
+
+    <div class="section-title">2 · Change your price</div>
+    <div class="field">
+      <div class="labelrow"><label>Product price</label><div class="value" id="priceDisplay">₹5,000</div></div>
+      <input id="price" type="range" min="0" max="10000000" step="1" value="5000">
+      <div class="minmax"><span>₹0</span><span>₹1 Cr</span></div>
+      <div style="height:10px"></div>
+      <input id="priceInput" type="number" min="0" max="100000000" step="1" value="5000" aria-label="Custom product price">
+      <div class="minmax"><span>Enter exact price</span><span>₹0 – ₹1 Cr</span></div>
+    </div>
+
+    <div class="section-title">3 · Change your customers</div>
+    <div class="field">
+      <div class="labelrow"><label>Customers</label><div class="value" id="customersDisplay">5,000</div></div>
+      <input id="customers" type="range" min="0" max="100000000" step="1" value="5000">
+      <div class="minmax"><span>0</span><span>10 Crore</span></div>
+      <div style="height:10px"></div>
+      <input id="customersInput" type="number" min="0" max="100000000" step="1" value="5000" aria-label="Custom customer count">
+      <div class="minmax"><span>Enter exact customers</span><span>0 – 10 Crore</span></div>
+    </div>
+
+    <div class="formula">
+      <div class="eq">Customers = Target Revenue ÷ Price</div>
+      <div class="hint" id="formulaText">₹2.5 Cr ÷ ₹5,000 = 5,000 customers</div>
+    </div>
+    <div class="info">Drag the price slider. The highlighted point moves along the curve while the required customer count updates instantly. Change the target revenue and the whole curve recalculates.</div>
+  </aside>
+
+  <main class="card main">
+    <div class="metrics">
+      <div class="metric accent"><small>TARGET REVENUE</small><strong id="mTarget">₹2.5 Cr</strong></div>
+      <div class="metric"><small>PRICE / CUSTOMER</small><strong id="mPrice">₹5,000</strong></div>
+      <div class="metric green"><small>CUSTOMERS NEEDED</small><strong id="mCustomers">5,000</strong></div>
+    </div>
+  </main>
+</div>
+</div>
+  <div id="fsChartBox" class="fs-chart">
+    <svg id="fsChart" viewBox="0 0 1200 700" preserveAspectRatio="none"></svg>
+  </div>
+</div>
+<script>
+const target=document.getElementById('target');
+const price=document.getElementById('price');
+const priceInput=document.getElementById('priceInput');
+const customers=document.getElementById('customers');
+const customersInput=document.getElementById('customersInput');
+
+const targetDisplay=document.getElementById('targetDisplay');
+const priceDisplay=document.getElementById('priceDisplay');
+const customersDisplay=document.getElementById('customersDisplay');
+const mTarget=document.getElementById('mTarget');
+const mPrice=document.getElementById('mPrice');
+const mCustomers=document.getElementById('mCustomers');
+const formulaText=document.getElementById('formulaText');
+
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+
+function fmtINR(n){
+  n=Math.round(n);
+  if(n>=10000000) return '₹'+(n/10000000).toLocaleString('en-IN',{maximumFractionDigits:2})+' Cr';
+  if(n>=100000) return '₹'+(n/100000).toLocaleString('en-IN',{maximumFractionDigits:2})+' L';
+  return '₹'+n.toLocaleString('en-IN');
+}
+
+function fmtNum(n){
+  if(!Number.isFinite(n)) return '∞';
+  return Math.round(n).toLocaleString('en-IN');
+}
+
+function setPrice(v){
+  v=clamp(Math.round(Number(v)||0),0,10000000);
+  price.value=v;
+  priceInput.value=v;
+  priceDisplay.textContent=fmtINR(v);
+  mPrice.textContent=fmtINR(v);
+}
+
+function setCustomers(v){
+  v=clamp(Math.round(Number(v)||0),0,100000000);
+  customers.value=v;
+  customersInput.value=v;
+  customersDisplay.textContent=fmtNum(v);
+  mCustomers.textContent=fmtNum(v);
+}
+
+function calculateFromPrice(v){
+  setPrice(v);
+  const T=Math.max(0,Number(target.value));
+  const P=Number(v);
+  const C=P===0?0:T/P;
+  setCustomers(C);
+  formulaText.textContent=P===0
+    ? `${fmtINR(T)} ÷ ₹0 = 0 customers at ₹0 price`
+    : `${fmtINR(T)} ÷ ${fmtINR(P)} = ${fmtNum(C)} customers`;
+}
+
+function calculateFromCustomers(v){
+  setCustomers(v);
+  const T=Math.max(0,Number(target.value));
+  const C=Number(v);
+  const P=C===0?0:T/C;
+  setPrice(P);
+  formulaText.textContent=C===0
+    ? `${fmtINR(T)} ÷ 0 customers = ₹0 price`
+    : `${fmtINR(T)} ÷ ${fmtNum(C)} customers = ${fmtINR(P)} / customer`;
+}
+
+function updateTarget(){
+  const T=Math.max(0,Number(target.value));
+  target.value=T;
+  targetDisplay.textContent=fmtINR(T);
+  mTarget.textContent=fmtINR(T);
+
+  // Keep whichever control was last used as the source.
+  if(document.activeElement===customers || document.activeElement===customersInput){
+    calculateFromCustomers(customersInput.value);
+  }else{
+    calculateFromPrice(priceInput.value);
+  }
+}
+
+target.addEventListener('input',updateTarget);
+
+price.addEventListener('input',()=>{
+  calculateFromPrice(price.value);
+});
+priceInput.addEventListener('input',()=>{
+  if(priceInput.value!=='') calculateFromPrice(priceInput.value);
+});
+priceInput.addEventListener('blur',()=>{
+  calculateFromPrice(priceInput.value||0);
+});
+
+customers.addEventListener('input',()=>{
+  calculateFromCustomers(customers.value);
+});
+customersInput.addEventListener('input',()=>{
+  if(customersInput.value!=='') calculateFromCustomers(customersInput.value);
+});
+customersInput.addEventListener('blur',()=>{
+  calculateFromCustomers(customersInput.value||0);
+});
+
+document.querySelectorAll('[data-r]').forEach(b=>{
+  b.onclick=()=>{
+    target.value=b.dataset.r;
+    updateTarget();
+  };
+});
+
+// Initial state: ₹5,000 price / 5,000 customers for ₹2.5 Cr target.
+targetDisplay.textContent=fmtINR(Number(target.value));
+mTarget.textContent=fmtINR(Number(target.value));
+calculateFromPrice(Number(priceInput.value)||5000);
+</script>
+</body>
+</html>
